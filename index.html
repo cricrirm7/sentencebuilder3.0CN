@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LinguaBoost</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800;900&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+:root{
+  --bg:#080b14;--surface:rgba(255,255,255,.055);--surface2:rgba(255,255,255,.038);
+  --border:rgba(255,255,255,.09);--accent:#7c5cfc;--accent2:#00d9c0;
+  --danger:#ff4d6d;--gold:#ffc947;--ok:#00c896;
+  --text:rgba(255,255,255,.9);--muted:rgba(255,255,255,.38);--r:18px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
+  background-image:radial-gradient(ellipse 60% 50% at 20% 0%,rgba(124,92,252,.22) 0%,transparent 70%),
+    radial-gradient(ellipse 50% 40% at 80% 100%,rgba(0,217,192,.14) 0%,transparent 65%);}
+
+@keyframes slideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideInR{from{opacity:0;transform:translateX(110%)}to{opacity:1;transform:translateX(0)}}
+@keyframes shake{0%,100%{transform:translateX(0)}15%,45%,75%{transform:translateX(-9px)}30%,60%,90%{transform:translateX(9px)}}
+@keyframes floatUp{0%{opacity:1;transform:translateY(0) translateX(-50%)}100%{opacity:0;transform:translateY(-70px) translateX(-50%)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.65}}
+@keyframes breathe{0%,100%{box-shadow:0 0 0 0 rgba(124,92,252,0)}50%{box-shadow:0 0 0 4px rgba(124,92,252,.35)}}
+@keyframes correctFlash{0%,100%{background:rgba(0,200,150,.1)}50%{background:rgba(0,200,150,.22)}}
+@keyframes streakGlow{0%,100%{text-shadow:none}50%{text-shadow:0 0 18px var(--gold),0 0 32px var(--gold)}}
+@keyframes completePop{0%{opacity:0;transform:scale(.7) translateY(30px)}70%{transform:scale(1.04) translateY(-4px)}100%{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes heartHeal{0%{transform:scale(1);filter:grayscale(1);opacity:.25;}30%{transform:scale(1.6);filter:grayscale(0) drop-shadow(0 0 8px #ff6b9d);opacity:1;}60%{transform:scale(.85);}80%{transform:scale(1.15);}100%{transform:scale(1);filter:grayscale(0);opacity:1;}}
+@keyframes newRecord{0%{transform:scale(1)}20%{transform:scale(1.18) rotate(-2deg)}50%{transform:scale(1.12) rotate(2deg)}80%{transform:scale(1.06)}100%{transform:scale(1)}}
+@keyframes modalIn{from{opacity:0;transform:scale(.93) translateY(16px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes shimmer{0%{background-position:200% center}100%{background-position:-200% center}}
+
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:9997;}
+#app{max-width:660px;margin:0 auto;padding:16px;display:flex;flex-direction:column;gap:13px;position:relative;z-index:1;}
+
+/* HEADER */
+.hdr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;backdrop-filter:blur(18px);}
+.hearts-col{display:flex;flex-direction:column;gap:5px;}
+.hearts{display:flex;gap:6px;align-items:center;}
+.heart{font-size:1.25rem;transition:filter .4s,opacity .4s,transform .2s;display:block;}
+.heart.gone{filter:grayscale(1);opacity:.25;transform:scale(.7);}
+.heart.healing{animation:heartHeal .7s cubic-bezier(.34,1.56,.64,1) forwards;}
+.heal-bar-wrap{display:flex;align-items:center;gap:5px;}
+.heal-bar-bg{width:42px;height:5px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;}
+.heal-bar-fill{height:100%;border-radius:5px;background:linear-gradient(90deg,#ff6b9d,#ff4d6d);transition:width .4s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 6px rgba(255,107,157,.6);}
+.heal-bar-label{font-size:.58rem;color:rgba(255,107,157,.8);font-weight:700;white-space:nowrap;}
+.xp-block{min-width:0;}
+.xp-row{display:flex;align-items:center;gap:9px;}
+.lvl-badge{width:32px;height:32px;flex-shrink:0;border-radius:50%;background:linear-gradient(135deg,#7c5cfc,#4338ca);
+  display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:900;font-size:.72rem;color:#fff;
+  box-shadow:0 0 0 3px rgba(124,92,252,.3);}
+.xp-bar-wrap{flex:1;min-width:0;}
+.xp-bar-bg{height:7px;background:rgba(255,255,255,.1);border-radius:10px;overflow:hidden;}
+.xp-bar-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .7s cubic-bezier(.34,1.56,.64,1);box-shadow:0 0 10px rgba(124,92,252,.6);}
+.xp-label{font-size:.6rem;color:var(--muted);margin-top:3px;}
+.streak-box{text-align:center;padding:7px 13px;border-radius:13px;border:2px solid var(--border);background:var(--surface2);transition:all .3s;cursor:default;flex-shrink:0;}
+.streak-box.hot{border-color:rgba(255,201,71,.5);background:rgba(255,201,71,.08);}
+.streak-num{font-family:'Syne',sans-serif;font-weight:900;font-size:1rem;line-height:1;}
+.streak-mult{font-size:.6rem;font-weight:700;margin-top:1px;}
+
+/* TABS + RECORDS BTN */
+.tabs-row{display:flex;gap:9px;align-items:stretch;}
+.tabs{display:flex;gap:9px;flex:1;}
+.tab-btn{flex:1;padding:12px 6px;border-radius:14px;border:2px solid var(--border);background:var(--surface2);
+  color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:700;font-size:.82rem;cursor:pointer;transition:all .2s;outline:none;}
+.records-btn{padding:10px 14px;border-radius:14px;border:2px solid rgba(255,201,71,.35);background:rgba(255,201,71,.08);
+  color:var(--gold);font-family:'DM Sans',sans-serif;font-weight:800;font-size:.82rem;cursor:pointer;transition:all .2s;outline:none;white-space:nowrap;flex-shrink:0;}
+.records-btn:hover{background:rgba(255,201,71,.15);border-color:rgba(255,201,71,.6);}
+
+/* PROGRESS */
+.prog-row{display:flex;align-items:center;gap:11px;}
+.prog-label{font-size:.75rem;color:var(--muted);white-space:nowrap;min-width:52px;}
+.prog-track{flex:1;height:5px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:5px;transition:width .5s ease;}
+.combo-badge{padding:3px 10px;border-radius:20px;font-size:.68rem;font-weight:800;background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#1a0c00;
+  white-space:nowrap;box-shadow:0 2px 10px rgba(255,201,71,.4);animation:pulse 1.4s infinite;}
+
+/* PANELS */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:17px;backdrop-filter:blur(12px);transition:all .3s;}
+.panel-label{font-size:.65rem;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:var(--muted);margin-bottom:13px;}
+.words-wrap{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:46px;align-items:center;}
+.empty-hint{color:var(--muted);font-style:italic;font-size:.88rem;}
+
+/* PILLS */
+.pill{padding:9px 21px;border-radius:100px;border:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.95rem;
+  color:#fff;cursor:pointer;outline:none;user-select:none;transition:transform .1s,box-shadow .1s;white-space:nowrap;position:relative;overflow:hidden;}
+.pill::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,0);transition:background .15s;}
+.pill:hover::after{background:rgba(255,255,255,.08);}
+.pill.down{transform:translateY(3px)!important;}
+.pill-bank{background:linear-gradient(135deg,#f97316,#ef4444);box-shadow:0 4px 0 #991b1b;}
+.pill-bank.down{box-shadow:0 1px 0 #991b1b;}
+.pill-build{background:linear-gradient(135deg,#4f46e5,var(--accent));box-shadow:0 4px 0 #312e81;}
+.pill-build.down{box-shadow:0 1px 0 #312e81;}
+.pill-ok{background:linear-gradient(135deg,#059669,var(--ok));box-shadow:0 4px 0 #065f46;}
+.pill:disabled{opacity:.55;cursor:default;transform:none!important;pointer-events:none;}
+.build-panel.state-correct{background:rgba(0,200,150,.1);border-color:rgba(0,200,150,.4);animation:correctFlash 1s;}
+.build-panel.state-wrong{animation:shake .45s;background:rgba(255,77,109,.08);border-color:rgba(255,77,109,.35);}
+.build-panel.state-revealed{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.3);}
+
+/* REVEAL */
+.reveal-box{background:rgba(0,200,150,.09);border:1px solid rgba(0,200,150,.25);border-radius:14px;padding:13px 16px;animation:slideDown .35s;}
+.reveal-label{font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(0,200,150,.7);margin-bottom:8px;}
+.reveal-words{display:flex;flex-wrap:wrap;gap:7px;}
+.reveal-word{padding:4px 12px;border-radius:20px;background:rgba(0,200,150,.15);border:1px solid rgba(0,200,150,.25);color:#6ee7b7;font-weight:600;font-size:.9rem;}
+
+.feedback{text-align:center;font-weight:700;font-size:1rem;min-height:28px;}
+.wc-hint{text-align:center;color:var(--muted);font-size:.78rem;}
+
+/* BUTTONS */
+.btn-row{display:flex;gap:11px;}
+.btn{flex:1;padding:15px;border-radius:14px;border:none;color:#fff;font-family:'DM Sans',sans-serif;font-weight:800;font-size:1rem;cursor:pointer;outline:none;transition:all .15s;}
+.btn:disabled{opacity:.32;cursor:default;box-shadow:none!important;transform:none!important;}
+.btn-check{background:linear-gradient(135deg,#4f46e5,var(--accent));box-shadow:0 4px 0 #312e81;}
+.btn-check:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 0 #312e81,0 0 25px rgba(124,92,252,.4);}
+.btn-check:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #312e81;}
+.btn-next{background:linear-gradient(135deg,#059669,var(--ok));box-shadow:0 4px 0 #065f46;}
+.btn-next:not(:disabled){animation:breathe 2s infinite;}
+.btn-next:not(:disabled):hover{transform:translateY(-1px);box-shadow:0 6px 0 #065f46,0 0 20px rgba(0,200,150,.35);}
+.btn-next:not(:disabled):active{transform:translateY(3px);box-shadow:0 1px 0 #065f46;}
+
+/* TOASTS */
+#toasts{position:fixed;top:18px;right:18px;z-index:9999;display:flex;flex-direction:column;gap:9px;pointer-events:none;}
+.toast{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(12,10,30,.97),rgba(35,30,80,.97));
+  border:1px solid rgba(124,92,252,.4);border-radius:16px;padding:11px 16px;min-width:230px;max-width:290px;
+  box-shadow:0 8px 32px rgba(0,0,0,.5);animation:slideInR .5s cubic-bezier(.175,.885,.32,1.275);pointer-events:all;cursor:pointer;}
+.toast-icon{font-size:1.7rem;flex-shrink:0;}
+.toast-title{font-family:'Syne',sans-serif;font-weight:800;font-size:.88rem;color:#fff;}
+.toast-desc{font-size:.72rem;color:rgba(255,255,255,.5);margin-top:1px;}
+.toast-xp{font-size:.72rem;color:var(--gold);font-weight:700;margin-top:2px;}
+.toast.heal-toast{border-color:rgba(255,107,157,.6);background:linear-gradient(135deg,rgba(30,10,20,.97),rgba(80,10,40,.97));}
+.toast.record-toast{border-color:rgba(255,201,71,.7);background:linear-gradient(135deg,rgba(30,20,5,.97),rgba(80,55,5,.97));}
+
+#xp-float{position:fixed;top:38%;left:50%;font-family:'Syne',sans-serif;font-weight:900;font-size:2.2rem;
+  color:var(--gold);text-shadow:0 2px 15px rgba(255,201,71,.8);pointer-events:none;z-index:9999;display:none;}
+
+/* ── RECORDS MODAL ─────────────────────────────────────────── */
+#modal-overlay{
+  display:none;position:fixed;inset:0;z-index:10001;
+  align-items:center;justify-content:center;padding:20px;
+  background:rgba(5,5,15,.85);backdrop-filter:blur(14px);
+}
+#modal-overlay.show{display:flex;}
+.modal-card{
+  background:rgba(15,12,30,.97);border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;padding:28px 24px;max-width:420px;width:100%;
+  box-shadow:0 24px 80px rgba(0,0,0,.6);
+  animation:modalIn .4s cubic-bezier(.175,.885,.32,1.275);
+}
+.modal-title{font-family:'Syne',sans-serif;font-weight:900;font-size:1.4rem;margin-bottom:4px;color:#fff;}
+.modal-sub{font-size:.78rem;color:var(--muted);margin-bottom:22px;}
+
+/* Tense record cards */
+.rec-list{display:flex;flex-direction:column;gap:12px;margin-bottom:22px;}
+.rec-card{
+  border-radius:16px;padding:15px 18px;
+  border:1px solid var(--border);background:var(--surface2);
+  display:flex;align-items:center;gap:14px;
+  transition:all .3s;
+}
+.rec-card.has-record{border-color:rgba(255,201,71,.3);background:rgba(255,201,71,.06);}
+.rec-icon{font-size:1.8rem;flex-shrink:0;}
+.rec-info{flex:1;min-width:0;}
+.rec-name{font-family:'Syne',sans-serif;font-weight:800;font-size:.95rem;color:#fff;}
+.rec-date{font-size:.65rem;color:var(--muted);margin-top:2px;}
+.rec-score-wrap{text-align:right;flex-shrink:0;}
+.rec-score{
+  font-family:'Syne',sans-serif;font-weight:900;font-size:2rem;
+  background:linear-gradient(135deg,var(--gold),#ff9f1c);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  line-height:1;
+}
+.rec-score.none{font-size:1.1rem;background:none;-webkit-text-fill-color:var(--muted);color:var(--muted);}
+.rec-score-label{font-size:.6rem;color:var(--muted);margin-top:2px;}
+
+/* New-record badge */
+.new-rec-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 9px;border-radius:20px;font-size:.62rem;font-weight:800;
+  background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#1a0c00;
+  margin-top:3px;animation:newRecord .5s ease-out;
+}
+
+/* Best-streak sub-stat */
+.rec-streak{font-size:.68rem;color:rgba(255,201,71,.7);font-weight:700;margin-top:2px;}
+
+.modal-close{width:100%;padding:13px;border-radius:13px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .2s;}
+.modal-close:hover{background:rgba(255,255,255,.09);color:#fff;}
+
+/* END SCREENS */
+#screen-complete,#screen-dead{display:none;position:fixed;inset:0;z-index:10000;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(ellipse at center,rgba(12,10,30,.97) 0%,rgba(5,5,15,.99) 100%);backdrop-filter:blur(20px);}
+#screen-complete.show,#screen-dead.show{display:flex;}
+.end-card{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:38px 30px;text-align:center;
+  max-width:430px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,.5);animation:completePop .65s cubic-bezier(.175,.885,.32,1.275);}
+.end-emoji{font-size:5rem;margin-bottom:14px;display:block;}
+.end-title{font-family:'Syne',sans-serif;font-size:2rem;font-weight:900;margin-bottom:8px;}
+.end-sub{color:var(--muted);margin-bottom:28px;font-size:.95rem;}
+.end-stats{display:flex;gap:13px;justify-content:center;margin-bottom:28px;flex-wrap:wrap;}
+.end-stat{background:rgba(255,255,255,.07);border:1px solid var(--border);border-radius:16px;padding:15px 20px;flex:1;min-width:90px;}
+.end-stat-val{font-family:'Syne',sans-serif;font-weight:900;font-size:1.6rem;color:#fff;}
+.end-stat-label{font-size:.7rem;color:var(--muted);margin-top:3px;}
+.end-btns{display:flex;flex-direction:column;gap:10px;}
+.end-btn{width:100%;padding:15px;border-radius:14px;border:none;font-family:'DM Sans',sans-serif;font-weight:800;font-size:1rem;color:#fff;cursor:pointer;}
+/* New record banner inside end screen */
+.end-record-banner{
+  background:linear-gradient(135deg,rgba(255,201,71,.15),rgba(255,159,28,.1));
+  border:1px solid rgba(255,201,71,.4);border-radius:14px;
+  padding:13px 16px;margin-bottom:20px;
+  font-family:'Syne',sans-serif;font-weight:800;font-size:1rem;color:var(--gold);
+  animation:newRecord .6s ease-out;display:none;
+}
+
+@media(max-width:520px){#app{padding:11px;gap:10px;}.hdr{gap:10px;padding:11px 13px;}.btn{padding:14px;font-size:.95rem;}.end-card{padding:28px 18px;}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="xp-float">+0 XP</div>
+<div id="toasts"></div>
+
+<!-- RECORDS MODAL -->
+<div id="modal-overlay" onclick="if(event.target===this)G.closeRecords()">
+  <div class="modal-card">
+    <div class="modal-title">🏆 Personal Records</div>
+    <div class="modal-sub">Your best score (correct answers) per tense</div>
+    <div class="rec-list" id="rec-list"></div>
+    <button class="modal-close" onclick="G.closeRecords()">Close</button>
+  </div>
+</div>
+
+<!-- COMPLETE SCREEN -->
+<div id="screen-complete">
+  <div class="end-card">
+    <span class="end-emoji">🏆</span>
+    <h1 class="end-title">Tab Complete!</h1>
+    <p class="end-sub">You crushed all 50 exercises!</p>
+    <div class="end-record-banner" id="end-record-banner">🎉 New Personal Record!</div>
+    <div class="end-stats">
+      <div class="end-stat"><div class="end-stat-val" id="end-correct">0</div><div class="end-stat-label">Correct</div></div>
+      <div class="end-stat"><div class="end-stat-val" id="end-streak">0</div><div class="end-stat-label">Best Streak</div></div>
+      <div class="end-stat"><div class="end-stat-val" id="end-level">1</div><div class="end-stat-label">Level</div></div>
+    </div>
+    <div class="end-btns">
+      <button class="end-btn" style="background:linear-gradient(135deg,#4f46e5,#7c5cfc);box-shadow:0 4px 0 #312e81;" onclick="G.restart()">🔄 Try Again</button>
+      <button class="end-btn" style="background:linear-gradient(135deg,#b7791f,#d97706);box-shadow:0 4px 0 #92400e;" onclick="G.openRecords();G.closeComplete()">🏆 View Records</button>
+      <button class="end-btn" style="background:var(--surface);border:1px solid rgba(255,255,255,.15);" onclick="G.closeComplete()">📚 Practice Another Tense</button>
+    </div>
+  </div>
+</div>
+
+<!-- DEAD SCREEN -->
+<div id="screen-dead">
+  <div class="end-card">
+    <span class="end-emoji">💔</span>
+    <h1 class="end-title" style="color:var(--danger);">Out of Hearts!</h1>
+    <p class="end-sub">Every mistake is a lesson. You've got this!</p>
+    <div class="end-stats" style="margin-bottom:20px;">
+      <div class="end-stat"><div class="end-stat-val" id="dead-correct">0</div><div class="end-stat-label">Correct</div></div>
+      <div class="end-stat"><div class="end-stat-val" id="dead-streak">0</div><div class="end-stat-label">Best Streak</div></div>
+    </div>
+    <div class="end-record-banner" id="dead-record-banner">🎉 New Personal Record!</div>
+    <button class="end-btn" style="background:linear-gradient(135deg,#dc2626,#ef4444);box-shadow:0 4px 0 #991b1b;margin-bottom:10px;width:100%;padding:15px;border-radius:14px;border:none;font-family:'DM Sans',sans-serif;font-weight:800;font-size:1rem;color:#fff;cursor:pointer;" onclick="G.restart()">❤️ Try Again</button>
+  </div>
+</div>
+
+<div id="app">
+  <div class="hdr">
+    <div class="hearts-col">
+      <div class="hearts" id="hearts"></div>
+      <div class="heal-bar-wrap" id="heal-bar-wrap" style="display:none">
+        <div class="heal-bar-bg"><div class="heal-bar-fill" id="heal-bar-fill" style="width:0%"></div></div>
+        <div class="heal-bar-label" id="heal-bar-label">0/5</div>
+      </div>
+    </div>
+    <div class="xp-block">
+      <div class="xp-row">
+        <div class="lvl-badge" id="lvl-badge">1</div>
+        <div class="xp-bar-wrap">
+          <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+          <div class="xp-label" id="xp-label">0 / 100 XP</div>
+        </div>
+      </div>
+    </div>
+    <div class="streak-box" id="streak-box">
+      <div class="streak-num" id="streak-num">🔥 0</div>
+      <div class="streak-mult" id="streak-mult"></div>
+    </div>
+  </div>
+
+  <div class="tabs-row">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="past"    onclick="G.switchTab('past',this)">⏪ Past</button>
+      <button class="tab-btn"        data-tab="present" onclick="G.switchTab('present',this)">▶️ Present</button>
+      <button class="tab-btn"        data-tab="future"  onclick="G.switchTab('future',this)">⏩ Future</button>
+    </div>
+    <button class="records-btn" onclick="G.openRecords()">🏆 Records</button>
+  </div>
+
+  <div class="prog-row">
+    <span class="prog-label" id="prog-label">1 / 50</span>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill" style="width:2%"></div></div>
+    <div class="combo-badge" id="combo-badge" style="display:none">×1.5 COMBO</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-label">📝 Word Bank</div>
+    <div class="words-wrap" id="bank-wrap"></div>
+  </div>
+
+  <div class="panel build-panel" id="build-panel">
+    <div class="panel-label">✏️ Your Sentence</div>
+    <div class="words-wrap" id="build-wrap"></div>
+  </div>
+
+  <div class="reveal-box" id="reveal-box" style="display:none">
+    <div class="reveal-label">✅ Correct Answer</div>
+    <div class="reveal-words" id="reveal-words"></div>
+  </div>
+
+  <div class="feedback" id="feedback"></div>
+  <div class="wc-hint"  id="wc-hint"  style="display:none"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-check" id="btn-check" onclick="G.check()">Check ✔</button>
+    <button class="btn btn-next"  id="btn-next"  onclick="G.next()" disabled>Next →</button>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  past:[
+    "She visited her grandmother last Sunday","They played basketball after school yesterday",
+    "I watched a comedy movie last night","He cleaned the kitchen before dinner",
+    "We traveled to Chicago during vacation","Maria baked cookies for her family",
+    "The students studied for the final exam","John repaired his bicycle last weekend",
+    "My parents painted the living room blue","The baby cried during the night",
+    "Sarah listened to music while she cooked","They danced at the wedding party",
+    "I finished my homework before 8 p.m.","The teacher explained the lesson clearly",
+    "We walked to the park after lunch","David opened a new bank account yesterday",
+    "The children laughed at the funny clown","She washed her car on Saturday morning",
+    "He carried the heavy boxes upstairs","They visited a museum during the trip",
+    "I practiced English with my friend online","My brother fixed the computer yesterday",
+    "Emma planted flowers in the garden","We stayed at a small hotel near the beach",
+    "The waiter served our food quickly","She organized her desk before work",
+    "They called their parents after dinner","I answered all the questions correctly",
+    "The dog jumped over the fence","He opened the window because it was hot",
+    "We enjoyed the concert last Friday","Maria borrowed a book from the library",
+    "The cashier counted the money carefully","They learned new vocabulary in class",
+    "I packed my suitcase for the trip","The nurse checked the patient's temperature",
+    "The doctor examined the injured man carefully","The caregiver helped the elderly woman walk safely",
+    "The nurse gave the patient his medication on time","The doctor treated several patients at the clinic yesterday",
+    "The caregiver prepared breakfast for the senior residents","The nurse cleaned the wound before bandaging it",
+    "The doctor spoke with the family after surgery","The caregiver assisted the patient with daily exercises",
+    "The nurse recorded the patient's blood pressure in the chart","She bought fresh vegetables at the market",
+    "They watched the sunset from the balcony","I cleaned my bedroom before my guests arrived",
+    "The mechanic repaired the car engine yesterday","We celebrated my cousin's birthday at a restaurant"
+  ],
+  present:[
+    "She drinks coffee every morning","They play soccer after school",
+    "I study English every night","He drives to work every day",
+    "We watch movies on weekends","Maria cooks dinner for her family",
+    "The students complete their homework on time","John repairs computers in his free time",
+    "My parents visit my grandparents every Sunday","The baby sleeps for many hours",
+    "Sarah listens to music while she studies","They dance very well at parties",
+    "I clean my room every Saturday","The teacher explains grammar clearly",
+    "We walk to the park in the afternoon","David answers emails quickly at work",
+    "The children laugh at funny cartoons","She washes her car twice a month",
+    "He carries heavy bags at the supermarket","They travel to different cities every year",
+    "I practice the guitar after dinner","My brother fixes bicycles for his friends",
+    "Emma plants flowers in the garden","We stay at my aunt's house during vacations",
+    "The waiter serves customers politely","She organizes her desk every morning",
+    "They call their parents every evening","I answer the teacher's questions in class",
+    "The dog jumps when it sees food","He opens the store at 8 a.m.",
+    "We enjoy listening to live music","Maria borrows books from the library",
+    "The cashier counts the money carefully","They learn new vocabulary every week",
+    "I pack my lunch before work","The nurse checks the patient's temperature regularly",
+    "The doctor examines patients at the hospital every day","The caregiver helps elderly people with daily activities",
+    "The nurse gives medication to patients on time","The doctor treats sick children at the clinic",
+    "The caregiver prepares healthy meals for the residents","The nurse cleans wounds carefully before bandaging them",
+    "The doctor speaks with families after appointments","The caregiver assists patients with exercise routines",
+    "The nurse records patient information in the chart","She buys fresh fruit at the market",
+    "They watch the sunset from the balcony","I clean the kitchen after dinner",
+    "The mechanic repairs car engines every week","We celebrate birthdays at restaurants"
+  ],
+  future:[
+    "She is gonna visit her grandmother next weekend","They are gonna play basketball after school tomorrow",
+    "I am gonna watch a new movie tonight","He is gonna clean the kitchen after dinner",
+    "We are gonna travel to California next summer","Maria is gonna bake cookies for the party",
+    "The students are gonna study for the test tonight","John is gonna repair his bicycle this afternoon",
+    "My parents are gonna paint the house next month","The baby is gonna sleep early tonight",
+    "Sarah is gonna listen to music while she studies","They are gonna dance at the wedding tomorrow",
+    "I am gonna finish my homework before dinner","The teacher is gonna explain a new lesson today",
+    "We are gonna walk to the park after lunch","David is gonna open a new bank account next week",
+    "The children are gonna laugh at the clown show","She is gonna wash her car on Saturday morning",
+    "He is gonna carry the boxes upstairs","They are gonna visit a museum during vacation",
+    "I am gonna practice English with my friend tonight","My brother is gonna fix the computer tomorrow",
+    "Emma is gonna plant flowers in the garden this weekend","We are gonna stay at a hotel near the beach",
+    "The waiter is gonna serve many customers tonight","She is gonna organize her desk before work",
+    "They are gonna call their parents after dinner","I am gonna answer all the questions in class",
+    "The dog is gonna jump into the pool","He is gonna open the window because it is hot",
+    "We are gonna enjoy the concert on Friday night","Maria is gonna borrow a book from the library",
+    "The cashier is gonna count the money carefully","They are gonna learn new vocabulary this week",
+    "I am gonna pack my suitcase tonight","The nurse is gonna check the patient's temperature soon",
+    "The doctor is gonna examine the injured man this afternoon","The caregiver is gonna help the elderly woman walk safely",
+    "The nurse is gonna give the patient medication at 8 p.m.","The doctor is gonna treat several patients tomorrow morning",
+    "The caregiver is gonna prepare breakfast for the residents","The nurse is gonna clean the wound carefully",
+    "The doctor is gonna speak with the family after surgery","The caregiver is gonna assist the patient with exercises",
+    "The nurse is gonna record the patient's blood pressure","She is gonna buy fresh vegetables at the market",
+    "They are gonna watch the sunset from the balcony tonight","I am gonna clean my bedroom before my guests arrive",
+    "The mechanic is gonna repair the car engine tomorrow","We are gonna celebrate my cousin's birthday at a restaurant"
+  ]
+};
+
+const TAB_META = {
+  past:    {label:'Past Simple',    icon:'⏪', accent:'#8b5cf6', fill:'linear-gradient(90deg,#8b5cf6,#6d28d9)'},
+  present: {label:'Present Simple', icon:'▶️', accent:'#0ea5e9', fill:'linear-gradient(90deg,#0ea5e9,#0284c7)'},
+  future:  {label:'Future (Gonna)', icon:'⏩', accent:'#10b981', fill:'linear-gradient(90deg,#10b981,#059669)'},
+};
+
+const ACH = [
+  {id:'first', icon:'⚡', title:'First Step!',    desc:'Got your first correct answer', xp:25},
+  {id:'s5',    icon:'🔥', title:'On Fire!',        desc:'5 correct in a row!',           xp:50},
+  {id:'s10',   icon:'💥', title:'Unstoppable!',    desc:'10 correct in a row!',          xp:100},
+  {id:'s20',   icon:'👑', title:'Royalty!',         desc:'20 correct in a row!',          xp:200},
+  {id:'speed', icon:'💨', title:'Speed Demon!',    desc:'Answered in under 5 seconds',   xp:30},
+  {id:'half',  icon:'🏃', title:'Halfway!',         desc:'25 exercises done',             xp:75},
+  {id:'fl',    icon:'💎', title:'Flawless Run!',   desc:'10 first-try answers in a row', xp:150},
+  {id:'back',  icon:'💪', title:'Comeback Kid!',   desc:'Correct after a wrong try',     xp:40},
+  {id:'heal',  icon:'💗', title:'Quick Recovery!', desc:'Earned a heart back!',          xp:0},
+  {id:'rec',   icon:'🌟', title:'New Record!',     desc:'Personal best beaten!',         xp:50},
+  {id:'done',  icon:'🏆', title:'Tab Master!',     desc:'Completed all 50 exercises!',   xp:300},
+];
+
+// ─── CANVAS ───────────────────────────────────────────────────
+const cv=document.getElementById('fx'),ctx2=cv.getContext('2d');let parts=[];
+function resizeCv(){cv.width=window.innerWidth;cv.height=window.innerHeight;}
+resizeCv();window.addEventListener('resize',resizeCv);
+function burst(x,y,n,cols,spd=15,life=80){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,sp=4+Math.random()*spd;parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-spd*.55,c:cols[~~(Math.random()*cols.length)],s:3+Math.random()*5,l:life+Math.random()*28,r:Math.random()*360,rs:(Math.random()-.5)*15,sq:Math.random()>.42});}}
+(function loop(){ctx2.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l>0);for(const p of parts){p.vy+=.28;p.vx*=.97;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.rs;p.l--;ctx2.save();ctx2.translate(p.x,p.y);ctx2.rotate(p.r*Math.PI/180);ctx2.globalAlpha=Math.min(1,p.l/22);ctx2.fillStyle=p.c;if(p.sq)ctx2.fillRect(-p.s,-p.s*.4,p.s*2,p.s*.8);else{ctx2.beginPath();ctx2.arc(0,0,p.s,0,Math.PI*2);ctx2.fill();}ctx2.restore();}requestAnimationFrame(loop);})();
+
+// ─── AUDIO ────────────────────────────────────────────────────
+let _ac=null;
+function ac(){if(!_ac)_ac=new(window.AudioContext||window.webkitAudioContext)();if(_ac.state==='suspended')_ac.resume();return _ac;}
+function tn(f,t,type,dur,vol=.15){const c=ac(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.start(t);o.stop(t+dur+.02);}
+function sfx(type){try{const t=ac().currentTime;
+  if(type==='tap')  tn(700,t,'sine',.06,.07);
+  if(type==='ok') { tn(523,t,'sine',.14,.18);tn(784,t+.12,'sine',.28,.14); }
+  if(type==='no')   tn(270,t,'triangle',.35,.14);
+  if(type==='ach'){ [523,659,784,1047].forEach((f,i)=>tn(f,t+i*.1,'sine',.28,.15)); }
+  if(type==='lvl'){ [523,659,784,880,1047,1319].forEach((f,i)=>tn(f,t+i*.1,'sine',.32,.18)); }
+  if(type==='hp') { tn(440,t,'sawtooth',.1,.15);tn(330,t+.12,'sawtooth',.18,.12);tn(220,t+.27,'sawtooth',.28,.1); }
+  if(type==='heal'){ [330,440,554,660].forEach((f,i)=>tn(f,t+i*.08,'sine',.3,.16)); }
+  if(type==='rec') { [440,554,659,880,1047].forEach((f,i)=>tn(f,t+i*.09,'sine',.35,.18)); }
+  if(type==='done'){ [523,659,784,880,1047,880,784,659,1047].forEach((f,i)=>tn(f,t+i*.12,'sine',.3,.15)); }
+}catch(e){}}
+
+// ─── STATE ────────────────────────────────────────────────────
+const MAX_HP=3, HEAL_EVERY=5;
+const S={tab:'past',exs:[],idx:0,bank:[],build:[],hp:MAX_HP,xp:0,streak:0,bestStreak:0,wrongTries:0,status:'idle',unlocked:new Set(),flawless:0,tStart:Date.now(),correctSinceHeal:0,totalCorrect:0};
+// Records stored in memory + persistent storage
+let RECORDS={past:null,present:null,future:null}; // {score, bestStreak, date}
+
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=~~(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function lvlInfo(xp){return{lvl:Math.floor(xp/100)+1,pct:(xp%100)/100,cur:xp%100};}
+function multFor(s){return s>=20?3:s>=10?2:s>=5?1.5:1;}
+function calcXP(first,streak,elapsed){let b=first?15:8;if(elapsed<5)b+=10;else if(elapsed<10)b+=5;return Math.round(b*multFor(streak));}
+function fmtDate(ts){if(!ts)return '';const d=new Date(ts);return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});}
+
+// ─── PERSISTENT STORAGE ───────────────────────────────────────
+async function loadRecords(){
+  for(const tab of ['past','present','future']){
+    try{
+      const r=await window.storage.get(`record:${tab}`);
+      if(r)RECORDS[tab]=JSON.parse(r.value);
+    }catch(e){/* key not found, keep null */}
+  }
+}
+async function saveRecord(tab,score,bestStreak){
+  const entry={score,bestStreak,date:Date.now()};
+  RECORDS[tab]=entry;
+  try{await window.storage.set(`record:${tab}`,JSON.stringify(entry));}catch(e){}
+}
+
+// ─── GAME ─────────────────────────────────────────────────────
+const G={
+  async init(tab){
+    S.tab=tab;S.exs=shuffle([...DATA[tab]]);S.idx=0;
+    S.hp=MAX_HP;S.streak=0;S.flawless=0;S.bestStreak=0;S.correctSinceHeal=0;S.totalCorrect=0;
+    this.setupEx();this.renderHeader();this.renderProgress();this.hideScreens();
+  },
+  setupEx(){
+    const s=S.exs[S.idx];if(!s)return;
+    S.bank=shuffle(s.split(' ')).map((w,i)=>({word:w,id:`${S.idx}-${i}`}));
+    S.build=[];S.wrongTries=0;S.status='idle';S.tStart=Date.now();
+    this.renderBank();this.renderBuild();this.setFeedback('','');
+    document.getElementById('reveal-box').style.display='none';
+    document.getElementById('wc-hint').style.display='none';
+    document.getElementById('btn-check').disabled=false;
+    document.getElementById('btn-next').disabled=true;
+    document.getElementById('build-panel').className='panel build-panel';
+    this.renderProgress();
+  },
+  renderBank(){
+    const wrap=document.getElementById('bank-wrap');wrap.innerHTML='';
+    if(!S.bank.length&&S.status==='idle'){wrap.innerHTML='<span class="empty-hint">All words placed!</span>';return;}
+    S.bank.forEach(item=>{const btn=document.createElement('button');btn.className='pill pill-bank';btn.textContent=item.word;btn.disabled=(S.status==='correct'||S.status==='revealed');
+      btn.addEventListener('pointerdown',e=>{e.preventDefault();if(btn.disabled)return;btn.classList.add('down');sfx('tap');});
+      btn.addEventListener('pointerup',  e=>{e.preventDefault();if(btn.disabled)return;btn.classList.remove('down');this.moveToB(item);});
+      btn.addEventListener('pointerleave',()=>btn.classList.remove('down'));wrap.appendChild(btn);});
+  },
+  renderBuild(){
+    const wrap=document.getElementById('build-wrap');wrap.innerHTML='';
+    if(!S.build.length){wrap.innerHTML='<span class="empty-hint">Tap words to build your sentence...</span>';return;}
+    S.build.forEach(item=>{const cl=S.status==='correct'?'pill-ok':'pill-build';const btn=document.createElement('button');btn.className=`pill ${cl}`;btn.textContent=item.word;btn.disabled=(S.status==='correct'||S.status==='revealed');
+      btn.addEventListener('pointerdown',e=>{e.preventDefault();if(btn.disabled)return;btn.classList.add('down');sfx('tap');});
+      btn.addEventListener('pointerup',  e=>{e.preventDefault();if(btn.disabled)return;btn.classList.remove('down');this.moveToK(item);});
+      btn.addEventListener('pointerleave',()=>btn.classList.remove('down'));wrap.appendChild(btn);});
+  },
+  moveToB(item){if(S.status!=='idle')return;S.bank=S.bank.filter(w=>w.id!==item.id);S.build=[...S.build,item];this.renderBank();this.renderBuild();},
+  moveToK(item){if(S.status!=='idle')return;S.build=S.build.filter(w=>w.id!==item.id);S.bank=[...S.bank,item];this.renderBank();this.renderBuild();},
+  renderHeader(){
+    const hc=document.getElementById('hearts');hc.innerHTML='';
+    for(let i=0;i<MAX_HP;i++){const s=document.createElement('span');s.className='heart'+(i>=S.hp?' gone':'');s.textContent='❤️';s.id=`heart-${i}`;hc.appendChild(s);}
+    const healWrap=document.getElementById('heal-bar-wrap');
+    if(S.hp<MAX_HP){healWrap.style.display='flex';document.getElementById('heal-bar-fill').style.width=`${(S.correctSinceHeal/HEAL_EVERY)*100}%`;document.getElementById('heal-bar-label').textContent=`❤️ ${S.correctSinceHeal}/${HEAL_EVERY}`;}
+    else healWrap.style.display='none';
+    const{lvl,pct,cur}=lvlInfo(S.xp);
+    document.getElementById('lvl-badge').textContent=lvl;document.getElementById('xp-bar').style.width=`${pct*100}%`;document.getElementById('xp-label').textContent=`${cur} / 100 XP`;
+    const m=multFor(S.streak);
+    document.getElementById('streak-num').textContent=`🔥 ${S.streak}`;document.getElementById('streak-box').className='streak-box'+(S.streak>=5?' hot':'');
+    document.getElementById('streak-num').style.color=S.streak>=20?'var(--gold)':S.streak>=10?'#fb923c':S.streak>=5?'var(--gold)':'var(--muted)';
+    document.getElementById('streak-mult').textContent=m>1?`×${m} XP`:'';
+    document.getElementById('streak-num').style.animation=(S.streak>0&&S.streak%5===0)?'streakGlow 1s ease-out':'none';
+    const cb=document.getElementById('combo-badge');if(m>1){cb.style.display='';cb.textContent=`×${m} COMBO`;}else cb.style.display='none';
+  },
+  renderProgress(){
+    const total=S.exs.length||50,pct=((S.idx+1)/total*100).toFixed(1);
+    document.getElementById('prog-label').textContent=`${S.idx+1} / ${total}`;
+    const fill=document.getElementById('prog-fill');fill.style.background=TAB_META[S.tab].fill;fill.style.width=`${pct}%`;fill.style.boxShadow=`0 0 8px ${TAB_META[S.tab].accent}`;
+  },
+  checkHeartRecovery(){
+    if(S.hp>=MAX_HP)return;
+    S.correctSinceHeal++;
+    if(S.correctSinceHeal>=HEAL_EVERY){
+      S.correctSinceHeal=0;S.hp=Math.min(MAX_HP,S.hp+1);
+      setTimeout(()=>{this.renderHeader();const h=document.getElementById(`heart-${S.hp-1}`);if(h){h.classList.remove('gone');h.style.animation='';void h.offsetWidth;h.style.animation='heartHeal .7s cubic-bezier(.34,1.56,.64,1) forwards';}
+        sfx('heal');burst(60,80,35,['#ff6b9d','#ffb3c6','#ff4d6d','#ffffff'],10,60);this.toast({icon:'💗',title:'Heart Recovered!',desc:'5 correct answers — keep it up!',xp:0,cls:'heal-toast'});},400);
+    }else this.renderHeader();
+  },
+
+  // ── CHECK IF CURRENT SESSION IS A NEW RECORD ──────────────
+  async checkAndSaveRecord(isEnd){
+    const prev=RECORDS[S.tab];
+    const isNew=!prev||S.totalCorrect>prev.score;
+    if(isNew&&S.totalCorrect>0){
+      await saveRecord(S.tab,S.totalCorrect,S.bestStreak);
+      return true;
+    }
+    return false;
+  },
+
+  check(){
+    if(!S.build.length||S.status!=='idle')return;
+    const ans=S.build.map(w=>w.word).join(' ');
+    const target=S.exs[S.idx];
+    const elapsed=(Date.now()-S.tStart)/1000;
+    const bp=document.getElementById('build-panel');
+    if(ans===target){
+      sfx('ok');S.status='correct';bp.className='panel build-panel state-correct';
+      const first=S.wrongTries===0;
+      S.streak++;S.bestStreak=Math.max(S.bestStreak,S.streak);
+      S.totalCorrect++;
+      const earned=calcXP(first,S.streak,elapsed);
+      const prevLvl=lvlInfo(S.xp).lvl;S.xp+=earned;const newLvl=lvlInfo(S.xp).lvl;
+      if(first)S.flawless++;else S.flawless=0;
+      this.showXPFloat(earned);this.renderHeader();
+      this.setFeedback('🎉 Excellent! Perfect answer!','var(--ok)');
+      document.getElementById('btn-check').disabled=true;document.getElementById('btn-next').disabled=false;
+      this.renderBuild();
+      burst(window.innerWidth/2,window.innerHeight*.45,70,['#4ade80','#22d3ee','#a78bfa','#fbbf24','#f472b6'],18,85);
+      if(newLvl>prevLvl)setTimeout(()=>{sfx('lvl');this.toast({icon:'🆙',title:`Level ${newLvl}!`,desc:'You leveled up!',xp:0});},700);
+      this.checkHeartRecovery();
+      this.checkAch(elapsed,first);
+
+      // Live record check — beat previous best mid-session?
+      const prev=RECORDS[S.tab];
+      if(prev&&S.totalCorrect===prev.score+1&&S.totalCorrect>1){
+        // Just crossed old record — celebrate mid-session
+        setTimeout(async()=>{
+          const isNew=await this.checkAndSaveRecord(false);
+          if(isNew){sfx('rec');this.toast({icon:'🌟',title:'New Record!',desc:`${S.totalCorrect} correct in ${TAB_META[S.tab].label}!`,xp:50,cls:'record-toast'});S.xp+=50;this.renderHeader();burst(window.innerWidth/2,window.innerHeight*.4,80,['#ffd700','#fff','#ff9f1c'],22,90);}
+        },500);
+      }
+    } else {
+      sfx('no');S.wrongTries++;S.streak=0;S.flawless=0;S.correctSinceHeal=0;this.renderHeader();
+      if(S.wrongTries>=2){
+        S.status='revealed';bp.className='panel build-panel state-revealed';
+        S.hp=Math.max(0,S.hp-1);sfx('hp');this.renderHeader();
+        this.showReveal(target);
+        this.setFeedback('💡 Check the correct answer above, then continue.','rgba(245,158,11,.9)');
+        document.getElementById('btn-check').disabled=true;document.getElementById('btn-next').disabled=false;
+        if(S.hp===0)setTimeout(()=>this.endSession(false),1600);
+      }else{
+        S.status='wrong';bp.className='panel build-panel state-wrong';
+        this.setFeedback('❌ Not quite — one more chance!','var(--danger)');
+        setTimeout(()=>{S.status='idle';bp.className='panel build-panel';this.setFeedback('','');const hint=document.getElementById('wc-hint');hint.textContent=`💡 Hint: ${target.split(' ').length} words total`;hint.style.display='';},750);
+      }
+    }
+  },
+
+  next(){const ni=S.idx+1;if(ni>=S.exs.length)this.endSession(true);else{S.idx=ni;this.setupEx();}},
+
+  async endSession(completed){
+    const isNewRecord=await this.checkAndSaveRecord(true);
+    if(completed){
+      sfx('done');S.status='complete';const{lvl}=lvlInfo(S.xp);
+      document.getElementById('end-correct').textContent=S.totalCorrect;
+      document.getElementById('end-streak').textContent=S.bestStreak;
+      document.getElementById('end-level').textContent=`Lv.${lvl}`;
+      const banner=document.getElementById('end-record-banner');
+      if(isNewRecord){banner.style.display='block';banner.textContent=`🌟 New Personal Record — ${S.totalCorrect} correct!`;}
+      else banner.style.display='none';
+      document.getElementById('screen-complete').classList.add('show');
+      setTimeout(()=>burst(window.innerWidth/2,window.innerHeight/2,130,['#ffd700','#ff4500','#00fa9a','#4169e1','#ff1493'],24,115),300);
+    }else{
+      document.getElementById('dead-correct').textContent=S.totalCorrect;
+      document.getElementById('dead-streak').textContent=S.bestStreak;
+      const banner=document.getElementById('dead-record-banner');
+      if(isNewRecord){banner.style.display='block';banner.textContent=`🌟 New Record — ${S.totalCorrect} correct!`;}
+      else banner.style.display='none';
+      document.getElementById('screen-dead').classList.add('show');
+    }
+  },
+
+  switchTab(tab,btn){
+    sfx('tap');
+    document.querySelectorAll('.tab-btn').forEach(b=>{b.classList.remove('active');b.style.borderColor='';b.style.color='';b.style.background='';});
+    const c=TAB_META[tab];btn.classList.add('active');btn.style.borderColor=c.accent;btn.style.color=c.accent;btn.style.background=`${c.accent}20`;
+    this.init(tab);
+  },
+
+  checkAch(elapsed,firstTry){
+    const chk=(id,cond)=>{if(!S.unlocked.has(id)&&cond){S.unlocked.add(id);const a=ACH.find(x=>x.id===id);if(a)setTimeout(()=>{sfx('ach');this.toast(a);if(a.xp){S.xp+=a.xp;this.renderHeader();}},600);}};
+    chk('first',S.xp>0);chk('s5',S.streak===5);chk('s10',S.streak===10);chk('s20',S.streak===20);
+    chk('speed',elapsed<5);chk('half',S.idx===24);chk('fl',S.flawless>=10);
+    chk('back',S.wrongTries>=1&&!firstTry);chk('done',S.idx+1===S.exs.length);
+  },
+
+  setFeedback(text,color){const el=document.getElementById('feedback');el.textContent=text;el.style.color=color||'';if(text){el.style.animation='none';void el.offsetWidth;el.style.animation='slideDown .3s';}},
+  showReveal(target){const box=document.getElementById('reveal-box'),wrap=document.getElementById('reveal-words');wrap.innerHTML='';target.split(' ').forEach(w=>{const s=document.createElement('span');s.className='reveal-word';s.textContent=w;wrap.appendChild(s);});box.style.display='';},
+  showXPFloat(amount){const el=document.getElementById('xp-float');el.textContent=`+${amount} XP`;el.style.display='';el.style.animation='none';void el.offsetWidth;el.style.animation='floatUp 1.15s ease-out forwards';setTimeout(()=>el.style.display='none',1200);},
+
+  toast(a){
+    const el=document.createElement('div');el.className='toast'+(a.cls?` ${a.cls}`:'');
+    el.innerHTML=`<div class="toast-icon">${a.icon}</div><div><div class="toast-title">${a.title}</div><div class="toast-desc">${a.desc}</div>${a.xp>0?`<div class="toast-xp">+${a.xp} XP</div>`:''}</div>`;
+    el.onclick=()=>el.remove();document.getElementById('toasts').appendChild(el);
+    setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .4s';setTimeout(()=>el.remove(),400);},4000);
+  },
+
+  // ── RECORDS MODAL ─────────────────────────────────────────
+  openRecords(){
+    const list=document.getElementById('rec-list');list.innerHTML='';
+    ['past','present','future'].forEach(tab=>{
+      const m=TAB_META[tab];const r=RECORDS[tab];
+      const card=document.createElement('div');card.className='rec-card'+(r?' has-record':'');
+      const isCurrentTab=tab===S.tab;
+      // Is this a live new record (current session, not yet saved)?
+      const liveScore=isCurrentTab?S.totalCorrect:null;
+      const displayScore=r?r.score:null;
+      const isBeat=liveScore&&displayScore&&liveScore>displayScore;
+      card.innerHTML=`
+        <div class="rec-icon">${m.icon}</div>
+        <div class="rec-info">
+          <div class="rec-name">${m.label}</div>
+          ${r?`<div class="rec-date">📅 ${fmtDate(r.date)}</div>${r.bestStreak?`<div class="rec-streak">🔥 Best streak: ${r.bestStreak}</div>`:''}`:
+            '<div class="rec-date" style="color:var(--muted)">No record yet</div>'}
+          ${isBeat?`<div class="new-rec-badge">🌟 New Record!</div>`:''}
+        </div>
+        <div class="rec-score-wrap">
+          <div class="rec-score${displayScore?'':' none'}">${displayScore||'—'}</div>
+          <div class="rec-score-label">${displayScore?'correct':'play to set'}</div>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+    document.getElementById('modal-overlay').classList.add('show');
+  },
+  closeRecords(){document.getElementById('modal-overlay').classList.remove('show');},
+
+  hideScreens(){document.getElementById('screen-complete').classList.remove('show');document.getElementById('screen-dead').classList.remove('show');},
+  restart(){this.init(S.tab);},
+  closeComplete(){this.hideScreens();}
+};
+
+window.addEventListener('load',async()=>{
+  await loadRecords();
+  G.init('past');
+  const pb=document.querySelector('[data-tab="past"]'),c=TAB_META['past'];
+  pb.style.borderColor=c.accent;pb.style.color=c.accent;pb.style.background=`${c.accent}20`;
+});
+</script>
+</body>
+</html>
